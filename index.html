@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Fitness Tracker - מעקב אימונים, סטים, משקלים והתקדמות">
+  <title>Fitness Tracker | תומר</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="דף הבית" data-page="dashboard">
+        <span class="brand-mark">FT</span>
+        <span><strong>FITNESS TRACKER</strong><small>המסע שלך, הנתונים שלך</small></span>
+      </a>
+      <button class="icon-btn" id="installBtn" hidden title="התקן אפליקציה">＋</button>
+    </header>
+
+    <main>
+      <section class="page active" id="page-dashboard">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">WORKOUT OVERVIEW</p>
+            <h1>בוקר טוב, תומר 👋</h1>
+            <p class="muted">כל אימון הוא עוד צעד קדימה.</p>
+          </div>
+          <div class="hero-icon">💪</div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>אימונים שנשמרו</span><strong id="statWorkouts">0</strong><small>סה״כ אימונים</small></article>
+          <article class="stat-card"><span>סטים שהושלמו</span><strong id="statSets">0</strong><small>בכל האימונים</small></article>
+          <article class="stat-card"><span>משקל אחרון</span><strong id="statWeight">—</strong><small>משקל גוף</small></article>
+        </div>
+        <article class="panel next-workout">
+          <div><p class="eyebrow">YOUR PLAN</p><h2>תוכנית הכוח שלך</h2><p class="muted">10 תרגילים · 29 סטים · מנוחה של 45 שניות</p></div>
+          <button class="primary" data-page="workout">התחל אימון <span>←</span></button>
+        </article>
+        <div class="section-heading"><h2>ההתקדמות שלך</h2><span class="muted" id="dashboardPeriod">כל הזמנים</span></div>
+        <article class="panel chart-panel">
+          <div class="chart-title"><strong>משקל גוף</strong><span class="muted">ק״ג</span></div>
+          <canvas id="weightChart" height="180" aria-label="גרף משקל גוף"></canvas>
+          <p class="empty-note" id="weightChartEmpty">הוסף שקילת גוף כדי להתחיל לראות את ההתקדמות שלך.</p>
+        </article>
+        <div class="section-heading"><h2>אימונים אחרונים</h2><button class="text-btn" data-page="history">לכל ההיסטוריה</button></div>
+        <div id="recentWorkouts" class="stack"></div>
+      </section>
+
+      <section class="page" id="page-workout">
+        <div class="page-heading"><p class="eyebrow">TRAINING SESSION</p><h1>אימון כוח</h1><p class="muted">סמן כל סט בנפרד. בסיום הסט תתחיל מנוחה אוטומטית.</p></div>
+        <div class="workout-progress panel">
+          <div class="progress-top"><strong>התקדמות באימון</strong><strong id="sessionProgressText">0 / 29 סטים</strong></div>
+          <div class="progress-track"><span id="sessionProgressBar"></span></div>
+        </div>
+        <div class="timer-card" id="timerCard">
+          <div class="timer-copy"><span class="eyebrow">REST TIMER</span><strong id="timerStatus">מוכן להתחיל?</strong><small id="timerContext">סמן סט כדי להתחיל מנוחה</small></div>
+          <div class="timer-clock" id="timerClock">00:45</div>
+          <div class="timer-controls">
+            <button class="primary" id="timerPause" disabled>השהה</button>
+            <button class="ghost" id="timerReset">איפוס</button>
+            <label class="rest-setting">מנוחה
+              <select id="restDuration"><option value="30">30 שנ׳</option><option value="45" selected>45 שנ׳</option><option value="60">60 שנ׳</option><option value="90">90 שנ׳</option><option value="120">120 שנ׳</option></select>
+            </label>
+          </div>
+        </div>
+        <div id="exerciseList" class="stack workout-list"></div>
+        <div class="session-actions">
+          <button class="primary wide" id="saveWorkoutBtn">סיים ושמור אימון</button>
+          <button class="ghost wide" id="resetSessionBtn">אפס סימוני סטים</button>
+        </div>
+        <p class="microcopy">המשקלים והסימונים נשמרים במכשיר שלך אוטומטית. בסיום האימון שמור אותו כדי להוסיף אותו להיסטוריה.</p>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="page-heading"><p class="eyebrow">YOUR JOURNEY</p><h1>היסטוריית אימונים</h1><p class="muted">כל האימונים והביצועים שלך במקום אחד.</p></div>
+        <div class="stats-grid compact">
+          <article class="stat-card"><span>אימונים</span><strong id="historyWorkoutCount">0</strong></article>
+          <article class="stat-card"><span>סטים</span><strong id="historySetCount">0</strong></article>
+          <article class="stat-card"><span>תרגילים שונים</span><strong>10</strong></article>
+        </div>
+        <div id="historyList" class="stack"></div>
+      </section>
+
+      <section class="page" id="page-progress">
+        <div class="page-heading"><p class="eyebrow">PROGRESS TRACKER</p><h1>מעקב התקדמות</h1><p class="muted">עקוב אחרי משקל הגוף ואחרי המשקלים בתרגילים.</p></div>
+        <article class="panel">
+          <h2>הוספת שקילת גוף</h2>
+          <form id="weightForm" class="inline-form">
+            <label>משקל (ק״ג)<input id="bodyWeightInput" type="number" min="1" max="400" step="0.1" placeholder="לדוגמה 92" required></label>
+            <label>תאריך<input id="weightDateInput" type="date" required></label>
+            <button class="primary" type="submit">שמור שקילה</button>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="section-heading inside"><h2>גרף משקל גוף</h2><span class="muted">ק״ג</span></div>
+          <canvas id="progressWeightChart" height="210"></canvas>
+          <p class="empty-note" id="progressWeightEmpty">אין עדיין נתוני שקילה.</p>
+        </article>
+        <article class="panel">
+          <h2>מעקב משקלים לפי תרגיל</h2>
+          <label class="full-label">בחר תרגיל
+            <select id="exerciseProgressSelect"></select>
+          </label>
+          <canvas id="exerciseChart" height="210"></canvas>
+          <p class="empty-note" id="exerciseChartEmpty">שמור אימונים עם משקלים כדי לראות התקדמות.</p>
+        </article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading"><p class="eyebrow">PREFERENCES & BACKUP</p><h1>הגדרות</h1><p class="muted">ניהול התוכנית והנתונים שלך.</p></div>
+        <article class="panel">
+          <h2>פרטי התוכנית</h2>
+          <div class="setting-row"><span>משך התוכנית</span><strong>6–8 שבועות</strong></div>
+          <div class="setting-row"><span>בדיקת התקדמות</span><strong>אחרי 3–4 שבועות</strong></div>
+          <div class="setting-row"><span>מספר תרגילים</span><strong>10</strong></div>
+          <div class="setting-row"><span>מנוחה ברירת מחדל</span><strong>45 שניות</strong></div>
+        </article>
+        <article class="panel">
+          <h2>גיבוי ושחזור</h2>
+          <p class="muted">הנתונים נשמרים מקומית בדפדפן. ייצא גיבוי מדי פעם, במיוחד לפני החלפת מכשיר או דפדפן.</p>
+          <div class="button-row"><button class="primary" id="exportBtn">ייצא גיבוי JSON</button><button class="ghost" id="importBtn">ייבא גיבוי</button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
+          <button class="danger-btn" id="clearDataBtn">מחיקת כל הנתונים</button>
+        </article>
+        <article class="panel">
+          <h2>הערות לתוכנית</h2>
+          <ul class="notes-list">
+            <li>חזה עליון: שיפוע ספסל 30 מעלות.</li>
+            <li>בפשיטת מרפקים בפולי: מוט ישר קצר, לא חבל.</li>
+            <li>אין תרגיל ייעודי לכתף אחורית, בהתאם להעדפה.</li>
+            <li>להעלות משקל בהדרגה רק כשכל החזרות מבוצעות בטכניקה טובה.</li>
+          </ul>
+        </article>
+        <p class="microcopy">Fitness Tracker · גרסה 1.0 · הנתונים נשארים בשליטתך.</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="ניווט ראשי">
+      <button class="nav-item active" data-page="dashboard"><span>⌂</span><small>בית</small></button>
+      <button class="nav-item" data-page="workout"><span>🏋</span><small>אימון</small></button>
+      <button class="nav-item" data-page="history"><span>▤</span><small>היסטוריה</small></button>
+      <button class="nav-item" data-page="progress"><span>↗</span><small>התקדמות</small></button>
+      <button class="nav-item" data-page="settings"><span>⚙</span><small>הגדרות</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
